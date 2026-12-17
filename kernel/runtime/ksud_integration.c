@@ -23,8 +23,8 @@ static const char KERNEL_SU_RC[] =
 
 static void stop_init_rc_hook();
 
-static bool ksu_vfs_read_hook __read_mostly = true;
-static bool ksu_input_hook __read_mostly = true;
+bool ksu_vfs_read_hook __read_mostly = true;
+bool ksu_input_hook __read_mostly = true;
 
 #ifdef KSU_CAN_USE_JUMP_LABEL
 DEFINE_STATIC_KEY_TRUE(ksud_vfs_read_key);
@@ -411,13 +411,17 @@ static noinline void ksu_handle_sys_read_fd(unsigned int fd)
 }
 
 #ifdef CONFIG_KSU_SUSFS
-/* SUSFS fs/read_write.c inline hook: SYSCALL_DEFINE3(read, ...) */
-void ksu_handle_sys_read(unsigned int fd)
+/*
+ * MoonWake's SuSFS 2.3.x inline hook in fs/read_write.c calls the legacy
+ * three-argument ABI. Keep that ABI while still servicing init.rc reads.
+ */
+int ksu_handle_sys_read(unsigned int fd, char __user **buf_ptr, size_t *count_ptr)
 {
 	if (likely(!ksu_init_rc_hook_active()))
-		return;
+		return 0;
 
 	ksu_handle_sys_read_fd(fd);
+	return 0;
 }
 
 /*

@@ -356,9 +356,7 @@ loop_start:
 
 static __init void ksu_lsm_hook_init(void)
 {
-#ifndef CONFIG_KSU_SUSFS
 	LSM_HACK_INIT(task_fix_setuid, ksu_task_fix_setuid);
-#endif
 	LSM_HACK_INIT(inode_rename, ksu_inode_rename);
 
 	ksu_do_overload_setprocattr();
