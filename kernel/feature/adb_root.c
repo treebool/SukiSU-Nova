@@ -261,8 +261,14 @@ long ksu_adb_root_handle_execveat(const char *filename, void ***envp_user_ptr)
 		return 0;
 
 	// only /apex/com.android.adbd/bin/adbd (and its apex variants)
-	if (!susfs_starts_with(filename, "/apex/") || !susfs_ends_with(filename, "/adbd"))
-		return 0;
+	{
+		size_t filename_len = strlen(filename);
+
+		if (filename_len < 5 ||
+		    strncmp(filename, "/apex/", 6) != 0 ||
+		    strcmp(filename + filename_len - 5, "/adbd") != 0)
+			return 0;
+	}
 
 	pr_info("%s: adbd: %s \n", __func__, filename);
 
